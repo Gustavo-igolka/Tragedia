@@ -113,6 +113,7 @@ Tragedia не должна зависеть исключительно от API-
 
 - [Архитектура системы](docs/ARCHITECTURE.md)
 - [Функциональные требования MVP](docs/REQUIREMENTS.md)
+- [Техническое проектирование веб-приложения](docs/TECHNICAL_DESIGN.md)
 - [Доменная модель](docs/DOMAIN_MODEL.md)
 - [План разработки](docs/ROADMAP.md)
 - [Аудит референса mafia-gm.html](docs/PROTOTYPE_AUDIT.md)
