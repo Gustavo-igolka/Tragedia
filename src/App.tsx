@@ -73,7 +73,7 @@ export default function App() {
   async function refreshRooms() {
     const rows = await listRooms();
     setRooms(rows);
-    if (!selectedRoomId && rows.length) setSelectedRoomId(rows[0].id);
+    if (!selectedRoomId || !rows.some((room) => room.id === selectedRoomId)) setSelectedRoomId(rows[0]?.id ?? "");
   }
   useEffect(() => {
     if (!selectedRoomId) { setRoomMembers([]); return; }
