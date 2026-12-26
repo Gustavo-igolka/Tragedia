@@ -29,8 +29,8 @@ export function getCharacterNameKey(input: string): string {
 export function validateCharacterName(input: string): CharacterNameError | null {
   const name = normalizeCharacterName(input);
   if (!name) return "empty";
-  if (!/^[\\p{L}\\p{N} ]+$/u.test(name)) return "invalid-characters";
-  if (!/\\p{L}/u.test(name)) return "letters-required";
+  if (!/^[\p{L}\p{N} ]+$/u.test(name)) return "invalid-characters";
+  if (!/\p{L}/u.test(name)) return "letters-required";
   return null;
 }
 
