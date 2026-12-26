@@ -173,7 +173,7 @@ export default function App() {
       <div className="brand-mark">T</div><div className="brand-name">Tragedia</div>
       <nav className="side-nav" aria-label="Основная навигация">
         <button className={`nav-item ${section === "characters" ? "active" : ""}`} onClick={() => setSection("characters")}>Персонажи</button>
-        <button className="nav-item" disabled>Комнаты</button>
+        <button className={`nav-item ${section === "rooms" ? "active" : ""}`} onClick={() => setSection("rooms")}>Комнаты</button>
         <button className={`nav-item ${section === "memory" ? "active" : ""}`} onClick={() => setSection("memory")}>Банк памяти</button>
         <button className="nav-item" disabled>Настройки</button>
       </nav>
@@ -215,7 +215,7 @@ export default function App() {
               <button className="quiet-button" onClick={() => { setSelectedCharacterId(character.id); setSection("memory"); }}>Память</button>
             </div>
           </article>)}</div>}
-      </> : <>
+      </> : section === "memory" ? <>
         <section className="memory-intro"><div><h2>Личная память персонажей</h2><p>Записи принадлежат персонажам. Владелец может сохранить запись от их имени только по их явной просьбе.</p></div>
           <div className="memory-count"><strong>{entries.length}</strong><span>записей у выбранного персонажа</span></div></section>
         <section className="memory-toolbar">
@@ -243,6 +243,39 @@ export default function App() {
               <select aria-label={`Статус записи ${entry.id}`} value={entry.status} onChange={(event) => void handleMemoryStatus(entry, event.target.value as MemoryEntryStatus)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
             <p>{entry.content}</p><div className="memory-card-footer">Создано: {new Date(entry.createdAt).toLocaleString()} · Автор: {selectedCharacter.name}{entry.sourceMessageId ? ` · Источник: ${entry.sourceMessageId}` : ""}</div>
           </article>)}</div>)}
+      </> : <>
+        <section className="memory-intro">
+          <div><h2>Комнаты общения</h2><p>Создавай отдельные пространства и определяй, какие персонажи в них участвуют. Здесь пока настраивается состав; переписка будет следующим шагом.</p></div>
+          <div className="memory-count"><strong>{rooms.length}</strong><span>комнат</span></div>
+        </section>
+        <form className="room-create-panel" onSubmit={handleCreateRoom}>
+          <label className="field-label">Название комнаты<input value={roomName} onChange={(event) => setRoomName(event.target.value)} placeholder="Например, Общая" maxLength={80} required /></label>
+          <label className="field-label">Описание (необязательно)<input value={roomDescription} onChange={(event) => setRoomDescription(event.target.value)} placeholder="О чём эта комната?" /></label>
+          <button className="primary-button" type="submit">Создать комнату</button>
+        </form>
+        {roomError && <p className="form-error" role="alert">{roomError}</p>}
+        <div className="rooms-layout">
+          <section className="rooms-list">
+            <h2>Список комнат</h2>
+            {rooms.length === 0 ? <div className="empty-state"><h3>Комнат пока нет</h3><p>Создай первую комнату, чтобы собрать персонажей в одном пространстве.</p></div> :
+              rooms.map((room) => <button key={room.id} className={`room-select-card ${selectedRoomId === room.id ? "selected" : ""}`} onClick={() => { setSelectedRoomId(room.id); setRoomError(""); }}>
+                <strong>{room.name}</strong><span>{room.description || "Без описания"}</span><small>{selectedRoomId === room.id ? roomMembers.length : "—"} участников</small>
+              </button>)}
+          </section>
+          <section className="room-detail">
+            {rooms.find((room) => room.id === selectedRoomId) ? <>
+              <div className="room-detail-heading"><div><h2>{rooms.find((room) => room.id === selectedRoomId)!.name}</h2><p>{rooms.find((room) => room.id === selectedRoomId)!.description || "Описание не задано"}</p></div>
+                <button className="danger-button" onClick={() => void handleDeleteRoom(rooms.find((room) => room.id === selectedRoomId)!)}>Удалить комнату</button></div>
+              <h3>Участники</h3>
+              {roomMembers.length === 0 ? <p className="muted">В комнате пока нет участников.</p> :
+                <div className="room-member-list">{roomMembers.map((membership) => {
+                  const member = characters.find((character) => character.id === membership.characterId);
+                  return <div className="room-member" key={membership.id}><div className="avatar">{member?.name.slice(0, 1).toUpperCase() ?? "?"}</div><strong>{member?.name ?? "Удалённый персонаж"}</strong><button className="danger-button" onClick={() => void handleRemoveRoomMember(membership.characterId)}>Убрать</button></div>;
+                })}</div>}
+              <div className="room-add-member"><label className="field-label">Добавить персонажа<select value={memberToAdd} onChange={(event) => setMemberToAdd(event.target.value)}><option value="">Выбери персонажа</option>{characters.filter((character) => character.lifecycle === "active" && !roomMembers.some((item) => item.characterId === character.id)).map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}</select></label><button className="primary-button" type="button" disabled={!memberToAdd} onClick={() => void handleAddRoomMember()}>Добавить</button></div>
+            </> : <div className="empty-state"><h3>Выбери комнату</h3><p>Здесь появится её состав и настройки участников.</p></div>}
+          </section>
+        </div>
       </>}
     </main>
   </div>;
