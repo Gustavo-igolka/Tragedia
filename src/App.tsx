@@ -58,9 +58,26 @@ export default function App() {
     }
   }
 
-  async function handleStatusChange(character: Character, status: AiWorkStatus) {
-    await setAiWorkStatus(character.id, status);
+  async function handleStatusChange(
+    character: Character,
+    status: AiWorkStatus,
+    expectedReturnAt?: string
+  ) {
+    await setAiWorkStatus(
+      character.id,
+      status,
+      status === "returning" && expectedReturnAt
+        ? new Date(expectedReturnAt).toISOString()
+        : undefined
+    );
     await refresh();
+  }
+
+  function toDateTimeLocal(value?: string): string {
+    if (!value) return "";
+    const date = new Date(value);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
   }
 
   async function handleArchive(character: Character) {
@@ -166,6 +183,18 @@ export default function App() {
                         ))}
                       </select>
                     </div>
+                  )}
+                  {character.lifecycle === "active" && character.workStatus === "returning" && (
+                    <label className="return-time">
+                      <span>Ориентировочное возвращение</span>
+                      <input
+                        type="datetime-local"
+                        aria-label={`Ориентировочное возвращение ${character.name}`}
+                        value={toDateTimeLocal(character.expectedReturnAt)}
+                        onChange={(event) => void handleStatusChange(character, "returning", event.target.value || undefined)}
+                      />
+                    </label>
+                  )}
                   )}
                 </div>
                 <div className="card-actions">
