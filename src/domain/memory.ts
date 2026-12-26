@@ -14,6 +14,10 @@ export interface MemoryEntry {
   status: MemoryEntryStatus;
   creationMethod: MemoryCreationMethod;
   sourceMessageId?: string;
+  /** Historical reference; deliberately not a cascading foreign key. */
+  targetCharacterId?: string;
+  /** Name captured when the relation note was created. */
+  targetNameSnapshot?: string;
   createdAt: string;
   updatedAt: string;
   validFrom?: string;
@@ -27,6 +31,14 @@ export interface CreatePersonalMemoryInput {
   entryType: MemoryEntryType;
   sourceMessageId?: string;
   creationMethod: MemoryCreationMethod;
+}
+
+export interface CreateRelationNoteInput {
+  observerCharacterId: string;
+  subjectCharacterId: string;
+  subjectName: string;
+  content: string;
+  sourceMessageId?: string;
 }
 
 export function createPersonalMemoryRecord(input: CreatePersonalMemoryInput): MemoryEntry {
@@ -47,6 +59,32 @@ export function createPersonalMemoryRecord(input: CreatePersonalMemoryInput): Me
     status: "active",
     creationMethod: input.creationMethod,
     sourceMessageId: input.sourceMessageId,
+    createdAt: now,
+    updatedAt: now
+  };
+}
+
+export function createRelationNoteRecord(input: CreateRelationNoteInput): MemoryEntry {
+  const content = input.content.trim();
+  const subjectName = input.subjectName.trim();
+  if (!input.observerCharacterId) throw new Error("relation-observer-required");
+  if (!input.subjectCharacterId) throw new Error("relation-subject-required");
+  if (input.observerCharacterId === input.subjectCharacterId) throw new Error("relation-self-reference");
+  if (!subjectName) throw new Error("relation-subject-name-required");
+  if (!content) throw new Error("memory-content-required");
+  const now = new Date().toISOString();
+  return {
+    id: crypto.randomUUID(),
+    scope: "personal",
+    ownerCharacterId: input.observerCharacterId,
+    authorCharacterId: input.observerCharacterId,
+    content,
+    entryType: "opinion",
+    status: "active",
+    creationMethod: "character-authored",
+    sourceMessageId: input.sourceMessageId,
+    targetCharacterId: input.subjectCharacterId,
+    targetNameSnapshot: subjectName,
     createdAt: now,
     updatedAt: now
   };
