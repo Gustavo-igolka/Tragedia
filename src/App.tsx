@@ -195,7 +195,6 @@ export default function App() {
                       />
                     </label>
                   )}
-                  )}
                 </div>
                 <div className="card-actions">
                   <button className="quiet-button" onClick={() => void handleArchive(character)}>
