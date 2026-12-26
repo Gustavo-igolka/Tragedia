@@ -70,7 +70,7 @@ export default function App() {
 
   async function handleDelete(character: Character) {
     const confirmed = window.confirm(
-      `Удалить персонажа «${character.name}»? Его личная память будет удалена. Сообщения в истории комнат сохранятся с автором «Удалённый персонаж».`
+      `Удалить персонажа «${character.name}»? Это действие нельзя отменить.`
     );
     if (!confirmed) return;
     await deleteCharacter(character.id);
