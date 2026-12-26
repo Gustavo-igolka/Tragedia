@@ -57,6 +57,8 @@ h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 36px); letter-spacing: -.04em;
 .work-status { display: flex; align-items: center; gap: 7px; margin-top: 8px; }
 .work-status select { color: #bfc5d0; background: transparent; border: 0; outline: 0; font-size: 12px; }
 .work-status option { color: #eee; background: #20242d; }
+.return-time { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: #9299a8; font-size: 11px; }
+.return-time input { color: #c7cbd4; background: #14171d; border: 1px solid #343a46; border-radius: 7px; padding: 6px 8px; font-size: 11px; color-scheme: dark; }
 .status-indicator.not-working { background: #e27e7e; }
 .status-indicator.returning { background: #e3b96d; }
 .card-actions { display: flex; align-items: center; gap: 8px; }
