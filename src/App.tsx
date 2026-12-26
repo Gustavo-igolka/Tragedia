@@ -3,6 +3,8 @@ import {
   createAiCharacter, deleteCharacter, listCharacters, setAiWorkStatus, setCharacterArchived
 } from "./application/characters";
 import { addPersonalMemory, listPersonalMemory, updateMemoryStatus } from "./application/memory";
+import { addRoomMember, createRoom, deleteRoom, listRoomMembers, listRooms, removeRoomMember } from "./application/rooms";
+import type { Room, RoomMembership } from "./domain/room";
 import { validateCharacterName, type AiWorkStatus, type Character } from "./domain/character";
 import type { MemoryEntry, MemoryEntryStatus, MemoryEntryType } from "./domain/memory";
 
@@ -30,7 +32,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [section, setSection] = useState<"characters" | "memory">("characters");
+  const [section, setSection] = useState<"characters" | "memory" | "rooms">("characters");
   const [selectedCharacterId, setSelectedCharacterId] = useState("");
   const [entries, setEntries] = useState<MemoryEntry[]>([]);
   const [memoryLoading, setMemoryLoading] = useState(false);
@@ -41,6 +43,13 @@ export default function App() {
   const [draftType, setDraftType] = useState<MemoryEntryType>("fact");
   const [ownerWasAsked, setOwnerWasAsked] = useState(false);
   const [memoryError, setMemoryError] = useState("");
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [selectedRoomId, setSelectedRoomId] = useState("");
+  const [roomMembers, setRoomMembers] = useState<RoomMembership[]>([]);
+  const [roomName, setRoomName] = useState("");
+  const [roomDescription, setRoomDescription] = useState("");
+  const [memberToAdd, setMemberToAdd] = useState("");
+  const [roomError, setRoomError] = useState("");
 
   async function refresh() {
     const rows = await listCharacters();
@@ -50,7 +59,7 @@ export default function App() {
       setSelectedCharacterId(rows.find((row) => row.lifecycle === "active")!.id);
     }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { void refresh(); void refreshRooms(); }, []);
   useEffect(() => {
     if (!selectedCharacterId) { setEntries([]); return; }
     let cancelled = false;
@@ -60,6 +69,47 @@ export default function App() {
     }).finally(() => { if (!cancelled) setMemoryLoading(false); });
     return () => { cancelled = true; };
   }, [selectedCharacterId]);
+
+  async function refreshRooms() {
+    const rows = await listRooms();
+    setRooms(rows);
+    if (!selectedRoomId && rows.length) setSelectedRoomId(rows[0].id);
+  }
+  useEffect(() => {
+    if (!selectedRoomId) { setRoomMembers([]); return; }
+    void listRoomMembers(selectedRoomId).then(setRoomMembers);
+  }, [selectedRoomId, rooms]);
+  async function handleCreateRoom(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setRoomError("");
+    try {
+      const room = await createRoom(roomName, roomDescription);
+      setRoomName(""); setRoomDescription("");
+      await refreshRooms(); setSelectedRoomId(room.id);
+    } catch (cause) {
+      setRoomError(cause instanceof Error ? cause.message : "Не удалось создать комнату.");
+    }
+  }
+  async function handleAddRoomMember() {
+    if (!selectedRoomId || !memberToAdd) return;
+    setRoomError("");
+    try {
+      await addRoomMember(selectedRoomId, memberToAdd);
+      setMemberToAdd("");
+      setRoomMembers(await listRoomMembers(selectedRoomId));
+    } catch (cause) {
+      setRoomError(cause instanceof Error ? cause.message : "Не удалось добавить участника.");
+    }
+  }
+  async function handleRemoveRoomMember(characterId: string) {
+    await removeRoomMember(selectedRoomId, characterId);
+    setRoomMembers(await listRoomMembers(selectedRoomId));
+  }
+  async function handleDeleteRoom(room: Room) {
+    if (!window.confirm(`Удалить комнату «${room.name}»? Её участников тоже исключит из комнаты.`)) return;
+    await deleteRoom(room.id);
+    if (selectedRoomId === room.id) setSelectedRoomId("");
+    await refreshRooms();
+  }
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,7 +181,7 @@ export default function App() {
     </aside>
     <main className="main-content">
       <header className="topbar">
-        <div><div className="eyebrow">УПРАВЛЕНИЕ ПРОСТРАНСТВОМ</div><h1>{section === "characters" ? "Персонажи" : "Банк памяти"}</h1></div>
+        <div><div className="eyebrow">УПРАВЛЕНИЕ ПРОСТРАНСТВОМ</div><h1>{section === "characters" ? "Персонажи" : section === "memory" ? "Банк памяти" : "Комнаты"}</h1></div>
         <div className="owner-chip"><span className="status-dot" /> Ratatuy</div>
       </header>
 
