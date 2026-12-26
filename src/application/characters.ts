@@ -14,7 +14,7 @@ export async function createAiCharacter(name: string): Promise<Character> {
   try {
     await database.characters.add(character);
   } catch (error) {
-    if (error instanceof DOMException && error.name === "ConstraintError") {
+    if (error instanceof Error && error.name === "ConstraintError") {
       throw new Error("name-taken");
     }
     throw error;
