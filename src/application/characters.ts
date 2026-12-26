@@ -40,7 +40,8 @@ export async function setCharacterArchived(id: string, archived: boolean): Promi
 }
 
 export async function deleteCharacter(id: string): Promise<void> {
-  await database.transaction("rw", database.characters, async () => {
+  await database.transaction("rw", database.characters, database.memoryEntries, async () => {
+    await database.memoryEntries.where("ownerCharacterId").equals(id).delete();
     await database.characters.delete(id);
   });
 }
