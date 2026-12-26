@@ -112,6 +112,7 @@ Tragedia не должна зависеть исключительно от API-
 ## Документация проекта
 
 - [Архитектура системы](docs/ARCHITECTURE.md)
+- [Функциональные требования MVP](docs/REQUIREMENTS.md)
 - [Доменная модель](docs/DOMAIN_MODEL.md)
 - [План разработки](docs/ROADMAP.md)
 - [Аудит референса mafia-gm.html](docs/PROTOTYPE_AUDIT.md)
