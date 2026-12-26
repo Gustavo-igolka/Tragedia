@@ -23,7 +23,7 @@ export function normalizeCharacterName(input: string): string {
 }
 
 export function getCharacterNameKey(input: string): string {
-  return normalizeCharacterName(input).toLocaleLowerCase();
+  return normalizeCharacterName(input).toLowerCase();
 }
 
 export function validateCharacterName(input: string): CharacterNameError | null {
