@@ -12,8 +12,9 @@ export async function createRoom(name: string, description = ""): Promise<Room> 
 }
 
 export async function deleteRoom(roomId: string): Promise<void> {
-  await database.transaction("rw", database.rooms, database.roomMemberships, async () => {
+  await database.transaction("rw", database.rooms, database.roomMemberships, database.messages, async () => {
     await database.roomMemberships.where("roomId").equals(roomId).delete();
+    await database.messages.where("roomId").equals(roomId).delete();
     await database.rooms.delete(roomId);
   });
 }
