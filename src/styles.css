@@ -158,3 +158,27 @@ h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 36px); letter-spacing: -.04em;
   .room-create-panel { grid-template-columns:1fr; }
   .rooms-layout { grid-template-columns:1fr; }
 }
+
+
+/* Room chat */
+.room-chat{display:grid;gap:14px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.room-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.room-chat-heading h3{margin:0;font-size:16px}
+.room-chat-heading p,.message-import p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.room-chat-heading span{color:var(--muted);font-size:11px}
+.message-list{display:grid;gap:10px;max-height:520px;overflow:auto;padding:4px 2px}
+.message-empty{padding:28px 12px;border:1px dashed #343945;border-radius:10px;color:var(--muted);text-align:center;font-size:12px}
+.message-bubble{max-width:88%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#1b1e26}
+.owner-message{justify-self:end;background:#252132;border-color:#453955}
+.character-message{justify-self:start}
+.message-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.message-meta strong{color:#d9c8f2;font-size:11px}
+.message-meta time,.message-bubble small{color:#858c9b;font-size:9px}
+.message-bubble p{margin:9px 0 0;color:#e4e4eb;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.message-bubble small{display:block;margin-top:8px}
+.message-compose,.message-import{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#171a21}
+.message-compose textarea,.message-import textarea,.message-import select{width:100%;min-width:0;color:#e8e8ed;background:#111319;border:1px solid #363c48;border-radius:8px;padding:10px 11px;resize:vertical}
+.message-compose .primary-button,.message-import .quiet-button{min-height:38px;justify-self:end}
+.message-import{background:#1a1b22}
+.message-import h4{margin:0;font-size:13px}
+@media(max-width:760px){.message-bubble{max-width:96%}.message-compose .primary-button,.message-import .quiet-button{width:100%}}
