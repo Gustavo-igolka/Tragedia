@@ -4,6 +4,7 @@ import {
 } from "./application/characters";
 import { addPersonalMemory, listPersonalMemory, updateMemoryStatus } from "./application/memory";
 import { addRoomMember, createRoom, deleteRoom, listRoomMembers, listRooms, removeRoomMember } from "./application/rooms";
+import RoomChat from "./components/RoomChat";
 import type { Room, RoomMembership } from "./domain/room";
 import { validateCharacterName, type AiWorkStatus, type Character } from "./domain/character";
 import type { MemoryEntry, MemoryEntryStatus, MemoryEntryType } from "./domain/memory";
@@ -245,7 +246,7 @@ export default function App() {
           </article>)}</div>)}
       </> : <>
         <section className="memory-intro">
-          <div><h2>Комнаты общения</h2><p>Создавай отдельные пространства и определяй, какие персонажи в них участвуют. Здесь пока настраивается состав; переписка будет следующим шагом.</p></div>
+          <div><h2>Комнаты общения</h2><p>Создавай комнаты, добавляй персонажей и веди переписку. Ответы внешних ИИ пока добавляются вручную.</p></div>
           <div className="memory-count"><strong>{rooms.length}</strong><span>комнат</span></div>
         </section>
         <form className="room-create-panel" onSubmit={handleCreateRoom}>
@@ -273,6 +274,7 @@ export default function App() {
                   return <div className="room-member" key={membership.id}><div className="avatar">{member?.name.slice(0, 1).toUpperCase() ?? "?"}</div><strong>{member?.name ?? "Удалённый персонаж"}</strong><button className="danger-button" onClick={() => void handleRemoveRoomMember(membership.characterId)}>Убрать</button></div>;
                 })}</div>}
               <div className="room-add-member"><label className="field-label">Добавить персонажа<select value={memberToAdd} onChange={(event) => setMemberToAdd(event.target.value)}><option value="">Выбери персонажа</option>{characters.filter((character) => character.lifecycle === "active" && !roomMembers.some((item) => item.characterId === character.id)).map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}</select></label><button className="primary-button" type="button" disabled={!memberToAdd} onClick={() => void handleAddRoomMember()}>Добавить</button></div>
+              <RoomChat roomId={selectedRoomId} characters={characters} members={roomMembers} />
             </> : <div className="empty-state"><h3>Выбери комнату</h3><p>Здесь появится её состав и настройки участников.</p></div>}
           </section>
         </div>
