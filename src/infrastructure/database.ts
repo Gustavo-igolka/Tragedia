@@ -33,6 +33,13 @@ class TragediaDatabase extends Dexie {
       roomMemberships: "&id, roomId, characterId, &[roomId+characterId], joinedAt",
       messages: "&id, roomId, createdAt, [roomId+createdAt]"
     });
+    this.version(5).stores({
+      characters: "&id, &nameKey, kind, lifecycle, createdAt",
+      memoryEntries: "&id, [scope+ownerCharacterId], ownerCharacterId, authorCharacterId, status, entryType, createdAt",
+      rooms: "&id, name, createdAt",
+      roomMemberships: "&id, roomId, characterId, &[roomId+characterId], joinedAt",
+      messages: "&id, roomId, authorCharacterId, createdAt, [roomId+createdAt]"
+    });
   }
 }
 
